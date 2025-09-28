@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History of Food Delivery in Korea: An Interactive Worksheet</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans KR', sans-serif;
+            background-color: #F8F9FA;
+            color: #343A40;
+        }
+        .highlight-evidence {
+            background-color: #FFF3CD;
+            transition: background-color 0.5s ease;
+        }
+        .answer-hidden {
+            display: none;
+        }
+        .quiz-option {
+            transition: background-color 0.3s;
+        }
+        .quiz-correct {
+            background-color: #D1FAE5 !important;
+            border-color: #10B981 !important;
+        }
+        .quiz-incorrect {
+            background-color: #FEE2E2 !important;
+            border-color: #EF4444 !important;
+        }
+        .scoring-btn {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 4px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .scoring-btn.correct { background-color: #10B981; color: white; }
+        .scoring-btn.incorrect { background-color: #EF4444; color: white; }
+        .scoring-btn.unselected { background-color: #E5E7EB; color: #4B5563; }
+    </style>
+</head>
+<body class="antialiased">
+    <!-- 학생용 뷰 -->
+    <div id="student-view">
+        <main class="container mx-auto px-4 py-8 md:py-12">
+            <header class="text-center mb-10">
+                <h1 class="text-3xl md:text-5xl font-bold text-gray-800 mb-3">Interactive Worksheet</h1>
+                <p class="text-lg md:text-xl text-gray-600">The History of Food Delivery in Korea</p>
+            </header>
+            
+            <section id="student-info" class="mb-8 bg-white p-6 rounded-lg shadow-sm border">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Student Information</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="studentId" class="block text-sm font-medium text-gray-700">학번 (Student ID)</label>
+                        <input type="text" id="studentId" name="studentId" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="예: 10101">
+                    </div>
+                    <div>
+                        <label for="studentName" class="block text-sm font-medium text-gray-700">성명 (Name)</label>
+                        <input type="text" id="studentName" name="studentName" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500" placeholder="예: 홍길동">
+                    </div>
+                </div>
+            </section>
+
+            <section id="passage" class="mb-12 bg-white p-6 md:p-8 rounded-lg shadow-sm border">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Passage</h2>
+                <div class="text-gray-700 leading-relaxed space-y-4">
+                    <p><span id="s1">The history of food delivery in Korea goes back much further than one might imagine.</span> <span id="s2">The earliest food delivered on record is naengmyeon in the Joseon era.</span> <span id="s3">In his book, the scholar Yunseok Hwang (1729-1791) mentions that he ordered naengmyeon for lunch with his colleagues on the day after the state examination in July 1768.</span> <span id="s4">It appears that naengmyeon, a summer dish enjoyed in the royal court, had gained popularity among noblemen, leading to the introduction of delivery services.</span> <span id="s5">In Yuwon Lee's book, it is recorded that King Sunjo (1790-1834) of Joseon ordered his servants to buy naengmyeon and bring it back to the palace so that he could eat it while looking at the moon.</span></p>
+                </div>
+            </section>
+
+            <form id="worksheet-form">
+                <section id="multiple-choice-questions" class="mb-12">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Multiple Choice Questions</h2>
+                    <div id="quiz-container" class="space-y-8">
+                    </div>
+                </section>
+
+                <section id="short-answer-questions" class="mb-12">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">Short Answer Questions</h2>
+                    <div id="short-answer-container" class="space-y-8">
+                    </div>
+                </section>
+            </form>
+
+            <section id="submission" class="text-center">
+                 <button id="submit-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors text-lg shadow-lg">Submit Answers</button>
+                 <p id="submit-status" class="mt-4 text-gray-600"></p>
+            </section>
+
+            <footer class="text-center mt-12 text-gray-500">
+                 <p>&copy; 2025 Interactive History Explorer. All rights reserved.</p>
+                 <button id="toggle-view-btn" class="mt-2 text-sm text-blue-600 hover:underline">Switch to Teacher Dashboard</button>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 교사용 대시보드 뷰 -->
+    <div id="teacher-view" class="hidden">
+        <main class="container mx-auto px-4 py-8 md:py-12">
+            <header class="text-center mb-10">
+                <h1 class="text-3xl md:text-5xl font-bold text-gray-800 mb-3">Teacher Dashboard</h1>
+                <p class="text-lg md:text-xl text-gray-600">Student Submission Analysis</p>
+            </header>
+            
+            <div class="text-center mb-8">
+                <button id="load-data-btn" class="bg-green-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-700 transition-colors text-lg shadow-lg">Load Student Data</button>
+                <p id="load-status" class="mt-4 text-gray-600"></p>
+            </div>
+
+            <div id="dashboard-content" class="hidden space-y-12">
+                <section>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Multiple Choice Analysis</h2>
+                    <div id="charts-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+                </section>
+                <section>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 text-center">All Submissions</h2>
+                    <div class="bg-white p-4 rounded-lg shadow-sm border overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Timestamp</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MCQ 1</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MCQ 2</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">MCQ 3</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SAQ 1</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">SAQ 2</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">교사 피드백</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissions-table-body" class="bg-white divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+             <footer class="text-center mt-12 text-gray-500">
+                 <button id="toggle-view-btn-teacher" class="mt-2 text-sm text-blue-600 hover:underline">Switch to Student View</button>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- 비밀번호 입력 모달 -->
+    <div id="password-modal" class="fixed inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center hidden">
+        <div class="bg-white p-8 rounded-lg shadow-xl w-full max-w-sm">
+            <h2 class="text-2xl font-bold mb-4">교사 인증</h2>
+            <p class="mb-4 text-gray-600">대시보드에 접근하려면 비밀번호를 입력하세요.</p>
+            <div>
+                <label for="teacher-password" class="block text-sm font-medium text-gray-700">비밀번호</label>
+                <input type="password" id="teacher-password" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm">
+                <p id="password-error" class="text-red-500 text-sm mt-2 hidden">비밀번호가 올바르지 않습니다.</p>
+            </div>
+            <div class="mt-6 flex justify-end space-x-4">
+                <button id="close-modal-btn" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">취소</button>
+                <button id="login-btn" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">로그인</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // *** IMPORTANT ***
+        // DEPLOY THE Code.gs SCRIPT AS A WEB APP AND PASTE THE URL HERE
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycby4HZp54S0_KWQwrdBidHINWlweKdMSJtLAqc8GrI4iW5oAOPyQCJZcAQ4dPKJjq7cVog/exec'; 
+        const TEACHER_PASSWORD = "8332";
+        
+        let currentDashboardData = [];
+
+        const quizData = [
+            {
+                question: "1. (Difficulty: Medium) Which of the following is NOT true according to the passage?",
+                options: [
+                    "The history of food delivery in Korea is longer than people might think.",
+                    "The first food recorded as being delivered was naengmyeon during the Joseon era.",
+                    "The scholar Yunseok Hwang ordered naengmyeon for lunch the day after a state exam.",
+                    "King Sunjo had naengmyeon brought to the palace so he could eat it while looking at the moon.",
+                    "King Sunjo ordered the delivery service because naengmyeon had become popular among noblemen."
+                ],
+                answer: "King Sunjo ordered the delivery service because naengmyeon had become popular among noblemen.",
+                evidenceSentence: "s4"
+            },
+            {
+                question: "2. (Difficulty: Low) According to the passage, what is the earliest food recorded to be delivered in Korea?",
+                options: ["Bibimbap", "Kimchi", "Naengmyeon", "Bulgogi", "Tteokbokki"],
+                answer: "Naengmyeon",
+                evidenceSentence: "s2"
+            },
+            {
+                question: "3. (Difficulty: Medium) Which of the following is TRUE about the people mentioned in the passage?",
+                options: [
+                    "King Sunjo ordered naengmyeon on the day after the state examination.",
+                    "Yunseok Hwang was a nobleman who enjoyed eating naengmyeon in the royal court.",
+                    "King Sunjo asked his servants to bring naengmyeon to the palace.",
+                    "Yunseok Hwang ate naengmyeon for lunch with his servants.",
+                    "Yuwon Lee ordered naengmyeon to eat while looking at the moon."
+                ],
+                answer: "King Sunjo asked his servants to bring naengmyeon to the palace.",
+                evidenceSentence: "s5"
+            }
+        ];
+        
+        const shortAnswerData = [
+            {
+                id: "sa0",
+                question: "4. (Difficulty: Low) [Short Answer] According to the passage, what did King Sunjo want to do while eating naengmyeon?",
+                rows: 2,
+                answer: "He wanted to eat it while looking at the moon.",
+                basis: `"...so that he could eat it while looking at the moon."`
+            },
+            {
+                id: "sa1",
+                question: "5. (Difficulty: High) [Descriptive Answer] Based on the passage, what social class likely used the naengmyeon delivery service during the Joseon era? Explain your reasoning with evidence from the text.",
+                rows: 3,
+                answer: "Noblemen (the upper class) likely used the service. The reasoning is that the text states naengmyeon was 'enjoyed in the royal court' and later 'gained popularity among noblemen, leading to the introduction of delivery services.'",
+                basis: `"It appears that naengmyeon, a summer dish enjoyed in the royal court, had gained popularity among noblemen, leading to the introduction of delivery services."`
+            }
+        ];
+        
+        function buildQuiz() {
+            const quizContainer = document.getElementById('quiz-container');
+            quizContainer.innerHTML = '';
+            quizData.forEach((data, index) => {
+                const questionBlock = document.createElement('div');
+                questionBlock.className = 'bg-white p-6 rounded-lg shadow-sm border';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'text-lg font-semibold mb-4';
+                questionText.textContent = data.question;
+                questionBlock.appendChild(questionText);
+
+                const optionsDiv = document.createElement('div');
+                optionsDiv.className = 'space-y-3 mb-4';
+                
+                const circledNumbers = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
+                data.options.forEach((option, optionIndex) => {
+                    const label = document.createElement('label');
+                    label.className = 'quiz-option block w-full p-3 border-2 border-gray-200 rounded-lg cursor-pointer hover:bg-amber-100 hover:border-amber-300';
+                    const radio = document.createElement('input');
+                    radio.type = 'radio';
+                    radio.name = `question${index}`;
+                    radio.value = option;
+                    radio.className = 'sr-only';
+                    
+                    const optionLabel = document.createElement('span');
+                    optionLabel.className = 'font-bold mr-2';
+                    optionLabel.textContent = circledNumbers[optionIndex] || `${optionIndex + 1}.`;
+                    
+                    const optionText = document.createElement('span');
+                    optionText.textContent = option;
+
+                    label.appendChild(radio);
+                    label.appendChild(optionLabel);
+                    label.appendChild(optionText);
+
+                    optionsDiv.appendChild(label);
+
+                    label.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        if(label.parentNode.dataset.answered) return;
+                        
+                        label.parentNode.dataset.answered = 'true';
+                        radio.checked = true;
+                        
+                        const allOptions = label.parentNode.querySelectorAll('label');
+                        allOptions.forEach(opt => {
+                            const optRadio = opt.querySelector('input');
+                            if(optRadio.value === data.answer){
+                                opt.classList.add('quiz-correct');
+                            } else if (optRadio.checked) {
+                                opt.classList.add('quiz-incorrect');
+                            }
+                            opt.classList.remove('hover:bg-amber-100');
+                            opt.classList.remove('hover:border-amber-300');
+                        });
+                        
+                        const evidenceSentence = document.getElementById(data.evidenceSentence);
+                        if (evidenceSentence) {
+                            evidenceSentence.classList.add('highlight-evidence');
+                            setTimeout(() => {
+                                evidenceSentence.classList.remove('highlight-evidence');
+                            }, 3000);
+                        }
+                    });
+                });
+                questionBlock.appendChild(optionsDiv);
+
+                const evidenceTextarea = document.createElement('textarea');
+                evidenceTextarea.className = "w-full p-2 border rounded-md bg-gray-50 text-sm";
+                evidenceTextarea.rows = "2";
+                evidenceTextarea.placeholder = "[Basis for your answer] After choosing an option, the relevant sentence will be highlighted in the passage. Copy and paste it here.";
+                questionBlock.appendChild(evidenceTextarea);
+                
+                quizContainer.appendChild(questionBlock);
+            });
+        }
+        
+        function buildShortAnswerQuestions() {
+            const container = document.getElementById('short-answer-container');
+            container.innerHTML = '';
+            shortAnswerData.forEach((data, index) => {
+                const div = document.createElement('div');
+                div.className = 'bg-white p-6 rounded-lg shadow-sm border';
+                div.innerHTML = `
+                    <p class="text-lg font-semibold mb-3">${data.question}</p>
+                    <textarea id="sa-answer-${index}" class="w-full p-2 border rounded-md mb-3" rows="${data.rows}" placeholder="Write your answer here..."></textarea>
+                    <textarea id="sa-basis-${index}" class="w-full p-2 border rounded-md bg-gray-50 text-sm" rows="2" placeholder="[Basis for your answer] Copy and paste the sentence from the passage here."></textarea>
+                    <div class="mt-3 text-right">
+                        <button type="button" onclick="toggleAnswer('${data.id}')" class="bg-gray-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-gray-700 transition-colors text-sm">Reveal Answer</button>
+                    </div>
+                    <div id="${data.id}" class="answer-hidden mt-4 p-4 bg-blue-50 border-l-4 border-blue-400 rounded-r-lg">
+                        <p class="font-bold">Example Answer:</p>
+                        <p>${data.answer}</p>
+                        <p class="font-bold mt-2">Basis from the text:</p>
+                        <p class="italic">${data.basis}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+        
+        function toggleAnswer(id) {
+            const answerEl = document.getElementById(id);
+            answerEl.classList.toggle('answer-hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            buildQuiz();
+            buildShortAnswerQuestions();
+
+            const submitBtn = document.getElementById('submit-btn');
+            const statusEl = document.getElementById('submit-status');
+            
+            submitBtn.addEventListener('click', () => {
+                const studentId = document.getElementById('studentId').value.trim();
+                const studentName = document.getElementById('studentName').value.trim();
+
+                if (SCRIPT_URL === '여기에_배포된_웹_앱_URL을_붙여넣으세요') {
+                    alert('오류: 스크립트 URL이 설정되지 않았습니다. index.html 파일을 수정해 주세요.');
+                    return;
+                }
+
+                if (!studentId || !studentName) {
+                    alert('학번과 성명을 모두 입력해 주세요.');
+                    return;
+                }
+
+                statusEl.textContent = '제출 중...';
+                submitBtn.disabled = true;
+
+                const data = new FormData();
+                data.append('studentId', studentId);
+                data.append('studentName', studentName);
+                
+                quizData.forEach((_, index) => {
+                    const selected = document.querySelector(`input[name="question${index}"]:checked`);
+                    data.append(`mcq${index + 1}`, selected ? selected.value : '');
+                });
+
+                shortAnswerData.forEach((_, index) => {
+                    const answer = document.getElementById(`sa-answer-${index}`).value;
+                    data.append(`saq${index + 1}`, answer);
+                });
+
+                fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    body: data
+                })
+                .then(response => response.json())
+                .then(res => {
+                    if (res.result === 'success') {
+                        statusEl.textContent = '성공적으로 제출되었습니다!';
+                        statusEl.style.color = 'green';
+                        document.getElementById('worksheet-form').reset();
+                        // Reset dynamic elements
+                        buildQuiz();
+                        buildShortAnswerQuestions();
+                        document.getElementById('studentId').value = '';
+                        document.getElementById('studentName').value = '';
+                    } else {
+                        throw new Error(res.error || 'Unknown error occurred');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    statusEl.textContent = '제출 중 오류가 발생했습니다. 다시 시도해 주세요.';
+                    statusEl.style.color = 'red';
+                })
+                .finally(() => {
+                     submitBtn.disabled = false;
+                });
+            });
+            
+            // --- 비밀번호 모달 및 뷰 전환 로직 ---
+            const toggleViewBtn = document.getElementById('toggle-view-btn');
+            const toggleViewBtnTeacher = document.getElementById('toggle-view-btn-teacher');
+            const studentView = document.getElementById('student-view');
+            const teacherView = document.getElementById('teacher-view');
+            const loadDataBtn = document.getElementById('load-data-btn');
+            
+            const passwordModal = document.getElementById('password-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const loginBtn = document.getElementById('login-btn');
+            const passwordInput = document.getElementById('teacher-password');
+            const passwordError = document.getElementById('password-error');
+
+            const openModal = () => passwordModal.classList.remove('hidden');
+            const closeModal = () => {
+                passwordModal.classList.add('hidden');
+                passwordInput.value = '';
+                passwordError.classList.add('hidden');
+            };
+
+            const showStudentView = () => {
+                studentView.classList.remove('hidden');
+                teacherView.classList.add('hidden');
+            };
+            
+            const showTeacherView = () => {
+                studentView.classList.add('hidden');
+                teacherView.classList.remove('hidden');
+            };
+            
+            toggleViewBtn.addEventListener('click', openModal);
+            closeModalBtn.addEventListener('click', closeModal);
+            
+            loginBtn.addEventListener('click', () => {
+                if (passwordInput.value === TEACHER_PASSWORD) {
+                    closeModal();
+                    showTeacherView();
+                } else {
+                    passwordError.classList.remove('hidden');
+                }
+            });
+            
+            passwordInput.addEventListener('keydown', (e) => {
+                passwordError.classList.add('hidden');
+                if (e.key === 'Enter') {
+                    loginBtn.click();
+                }
+            });
+            
+            toggleViewBtnTeacher.addEventListener('click', showStudentView);
+
+            loadDataBtn.addEventListener('click', async () => {
+                if (SCRIPT_URL === '여기에_배포된_웹_앱_URL을_붙여넣으세요') {
+                    alert('오류: 스크립트 URL이 설정되지 않았습니다. index.html 파일을 수정해 주세요.');
+                    return;
+                }
+                const loadStatus = document.getElementById('load-status');
+                loadStatus.textContent = "Loading data...";
+                loadDataBtn.disabled = true;
+
+                try {
+                    const response = await fetch(`${SCRIPT_URL}?action=read`);
+                    const data = await response.json();
+                    if (data.result === 'error') throw new Error(data.error);
+                    displayDashboard(data);
+                    loadStatus.textContent = `Data loaded successfully. (${data.length} submissions)`;
+                } catch (error) {
+                    console.error('Error fetching data:', error);
+                    loadStatus.textContent = "Failed to load data. Please check the script URL and permissions.";
+                } finally {
+                    loadDataBtn.disabled = false;
+                }
+            });
+        });
+        
+        function scoreSAQ(button, isCorrect) {
+            const container = button.parentElement.parentElement; // Get the <td> element
+            container.dataset.score = isCorrect ? 'correct' : 'incorrect';
+            const buttons = container.querySelectorAll('.scoring-btn');
+            buttons.forEach(btn => btn.classList.add('unselected'));
+            button.classList.remove('unselected');
+        }
+
+        async function generateFeedback(button, rowIndex) {
+            const studentData = currentDashboardData[rowIndex];
+            const feedbackCell = button.parentElement;
+            feedbackCell.innerHTML = `<span class="text-sm text-gray-500 italic">피드백 생성 중...</span>`;
+
+            const passageText = document.getElementById('passage').innerText.replace('Passage\n', '');
+
+            let analysis = `학생 답안 분석 및 피드백 생성 요청:
+- 본문: "${passageText}"
+`;
+            
+            quizData.forEach((q, i) => {
+                const userAnswer = studentData[`mcq${i + 1}`];
+                const isCorrect = userAnswer === q.answer;
+                analysis += `- 객관식 ${i + 1}번 (정답: "${q.answer}"): 학생 답안 "${userAnswer}" (${isCorrect ? '정답' : '오답'})\n`;
+            });
+            
+            shortAnswerData.forEach((saq, i) => {
+                const saqCellId = `saq-cell-${rowIndex}-${i}`;
+                const saqCell = document.getElementById(saqCellId);
+                const score = saqCell ? (saqCell.dataset.score || '채점 안됨') : '채점 안됨';
+                const userAnswer = studentData[`saq${i + 1}`];
+                 analysis += `- 주관식 ${i + 1}번 (모범 답안: "${saq.answer}"): 학생 답안 "${userAnswer}" (교사 채점: ${score})\n`;
+            });
+
+            const systemPrompt = `당신은 학생의 영어 독해 과제 결과를 분석하고 맞춤형 피드백을 제공하는 베테랑 영어 교사입니다. 학생의 노력에 대해 칭찬과 격려의 말을 반드시 포함하여, 강점과 약점을 명확히 짚어주는 따뜻한 피드백을 한국어 800바이트 내외로 작성해 주세요.`;
+            const apiKey = ""; 
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: analysis }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                // Using exponential backoff for retries
+                let response;
+                let attempts = 0;
+                while (attempts < 5) {
+                    try {
+                        response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (response.ok) break;
+                    } catch (error) {
+                         console.log(`Attempt ${attempts + 1} failed, retrying...`);
+                    }
+                    await new Promise(resolve => setTimeout(resolve, Math.pow(2, attempts) * 1000));
+                    attempts++;
+                }
+
+                if (!response.ok) throw new Error('API request failed after multiple retries.');
+                
+                const result = await response.json();
+                if (!result.candidates || !result.candidates[0].content.parts[0].text) {
+                    throw new Error("Invalid response structure from API");
+                }
+                const feedbackText = result.candidates[0].content.parts[0].text;
+                feedbackCell.innerHTML = `<p class="text-sm text-gray-700 w-48 whitespace-normal">${feedbackText.replace(/\n/g, '<br>')}</p>`;
+            } catch (error) {
+                console.error("Feedback generation error:", error);
+                feedbackCell.innerHTML = `<button class="text-xs bg-red-500 text-white px-2 py-1 rounded" onclick='generateFeedback(this, ${rowIndex})'>재시도</button>`;
+            }
+        }
+
+        let charts = [];
+        function displayDashboard(data) {
+            document.getElementById('dashboard-content').classList.remove('hidden');
+            currentDashboardData = data.slice().reverse();
+            const tableBody = document.getElementById('submissions-table-body');
+            tableBody.innerHTML = '';
+
+            const getOptionNumber = (questionIndex, answerText) => {
+                const circledNumbers = ['①', '②', '③', '④', '⑤'];
+                const options = quizData[questionIndex]?.options;
+                if (!options) return 'N/A';
+                const index = options.indexOf(answerText);
+                return index > -1 ? circledNumbers[index] || `${index + 1}` : 'N/A';
+            };
+            
+            currentDashboardData.forEach((row, rowIndex) => {
+                const tr = document.createElement('tr');
+                
+                let saqHtml = '';
+                shortAnswerData.forEach((saq, i) => {
+                    const studentAnswer = row[`saq${i + 1}`] || '';
+                    saqHtml += `
+                        <td class="px-6 py-4 text-sm text-gray-500" id="saq-cell-${rowIndex}-${i}">
+                            <div class="w-24 truncate" title="${studentAnswer}">${studentAnswer}</div>
+                            <div class="mt-1">
+                                <button class="scoring-btn correct unselected" onclick="scoreSAQ(this, true)">정답</button>
+                                <button class="scoring-btn incorrect unselected" onclick="scoreSAQ(this, false)">오답</button>
+                            </div>
+                        </td>
+                    `;
+                });
+
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${new Date(row.timestamp).toLocaleString()}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${row.studentId}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${row.studentName}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm ${row.mcq1 === quizData[0].answer ? 'text-green-600' : 'text-red-600'}">${getOptionNumber(0, row.mcq1)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm ${row.mcq2 === quizData[1].answer ? 'text-green-600' : 'text-red-600'}">${getOptionNumber(1, row.mcq2)}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm ${row.mcq3 === quizData[2].answer ? 'text-green-600' : 'text-red-600'}">${getOptionNumber(2, row.mcq3)}</td>
+                    ${saqHtml}
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        <button class="text-xs bg-blue-500 text-white px-2 py-1 rounded hover:bg-blue-600" onclick='generateFeedback(this, ${rowIndex})'>피드백 생성</button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+            
+            const chartsContainer = document.getElementById('charts-container');
+            chartsContainer.innerHTML = '';
+            charts.forEach(chart => chart.destroy());
+            charts = [];
+
+            quizData.forEach((q, index) => {
+                const chartDiv = document.createElement('div');
+                chartDiv.className = 'bg-white p-4 rounded-lg shadow-sm border h-96 flex flex-col items-center';
+                const canvas = document.createElement('canvas');
+                chartDiv.appendChild(canvas);
+                chartsContainer.appendChild(chartDiv);
+
+                const answers = data.map(row => row[`mcq${index + 1}`]);
+                const answerCounts = {};
+                q.options.forEach(opt => answerCounts[opt] = 0);
+                answers.forEach(ans => {
+                    if(ans in answerCounts) answerCounts[ans]++;
+                });
+                
+                const circledNumbers = ['①', '②', '③', '④', '⑤'];
+                const chart = new Chart(canvas, {
+                    type: 'bar',
+                    data: {
+                        labels: q.options.map((_, i) => circledNumbers[i] || `${i + 1}`), // ①, ②, ③...
+                        datasets: [{
+                            label: 'Number of Students',
+                            data: Object.values(answerCounts),
+                            backgroundColor: q.options.map(opt => opt === q.answer ? 'rgba(75, 192, 192, 0.6)' : 'rgba(255, 99, 132, 0.6)'),
+                            borderColor: q.options.map(opt => opt === q.answer ? 'rgba(75, 192, 192, 1)' : 'rgba(255, 99, 132, 1)'),
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: `Q${index + 1}. ${q.question.split(') ')[1]}`
+                            },
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    title: function(tooltipItems) {
+                                        const dataIndex = tooltipItems[0].dataIndex;
+                                        return `Option ${tooltipItems[0].label}: ${q.options[dataIndex]}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        }
+                    }
+                });
+                charts.push(chart);
+            });
+        }
+    </script>
+</body>
+</html>
+
